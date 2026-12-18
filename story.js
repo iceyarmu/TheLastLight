@@ -1,284 +1,181 @@
-const grown='小宇 · 38 岁'
-const guest='阿澈 · 画师'
-const yearsLater='2028.07.16'
+import { rhythmKnockPad, dragAcrossLine } from './interactions.js'
 
-// Each interaction waits for a player action. Scene changes and props are
-// staged here so a choice can be remembered much later in the same night.
-export async function firstNight(game,phoneScene=false) {
-  const { say, cut, shot, actor, prop, clock, sound, phone,
-    straw, scan, draw, milk, table, wipe, picture, showPrint, putAway,
-    lights, doors, waitTogether, slip, knock } = game
-  const boy='小宇'
-  const mother='妈妈'
-  const time='1998.07.15'
-  const birthday='1998.07.16'
+const xiaoyu = '小宇 · 36 岁'
+const mother = '电话那头 · 1998 年的妈妈'
+const ache = '背画筒的男人'
 
-  if(phoneScene){
-    clock(yearsLater,'21:02','重温 · 那通电话')
-    actor('adult','counter','sad')
-    prop('wallet',true)
-    shot('adult')
-    await say('三十年前的雨夜','八岁的小宇在店里等妈妈。凌晨三点半，妈妈从对面医院打电话来找他，线路却断了。你替他寄存了这通来电。','看向眼前的客人')
-    await say('小宇 · 38 岁','我妈上个月走了。她最后那两年给我打了好多电话，我一次都没接。今天我在她钱包里找到了这张小票。','接过当晚的小票')
-    return reunion(game,{taken:false,answer:0})
-  }
-  clock('2087.07.16','00:00','倒数第七个夜班')
-  shot('empty')
-  await say('店长留下的值班簿','小林，七个夜班后就要撤离了。每当门铃响起，看看收银机，来客带来的可能是这家店过去的某一天。','翻到最后一页')
-  shot('phone')
-  await say('值班簿 · 末页','你还在 2087 年。今晚连断了线的电话也能寄存。写下收话人的名字，等他带着那夜的旧物回来，就能接回断线那一刻。','听见门铃')
-  await cut('第一幕　·　五分钟',()=>{
-    clock(time,'21:02','等妈妈')
-    prop('mud',true)
-    actor('kid','counter')
-    milk('counter')
-    shot('mud')
-  })
-  sound('door')
-  const clean=await say('黄雨衣男孩','哎呀……你刚拖过地啊？我拿袖子擦，行吗？',['拿拖把擦掉脚印','递给他一块干抹布'],'mud')
-  await wipe(clean)
-  shot('counter')
-  await say('黄雨衣男孩','我叫小宇，今年八岁。两块钱刚好买一盒。我可以在这儿坐一会儿吗？','扫一下牛奶','milk')
-  await scan()
-  await say(boy,'对面医院那个穿白衣服、头发上别着小花的，就是我妈妈。她说五分钟就来接我。','给他一根吸管','straw')
-  await straw(0)
-  shot('phone')
-  clock(time,'22:06','第一次借电话')
-  await say(boy,'我没乱按，我记得号码。能借一下吗？','把听筒递过去','phone')
-  actor('kid','call','listen')
-  phone('held')
-  sound('dial')
-  shot('call')
-  await knock(2)
-  await say(boy,'听见这两下没？妈妈值夜班，怕我已经睡着了，就敲两下听筒。我敲一下回去，她就知道我是醒着的。','替小宇敲一下')
-  await knock(1)
-  await say('小宇 · 小声数着','……二十八、二十九。妈妈？嗯，那我再等五分钟。','把听筒放回去')
-  phone('rest')
-  actor('kid','counter','sad')
-  shot('kid')
-  clock(time,'23:10','第二次借电话')
-  const activity=await say(boy,'我又打了一次。还是五分钟。哥哥，大人的五分钟，跟小孩的一样长吗？',['一起在小票上画钟','陪他数路过的车灯'])
-  await waitTogether(activity)
-  clock(time,'23:15','又过了五分钟')
-  if(activity===0){
-    await say(boy,'长针从这里走到这里……那我要是把钟画小一点，它会走得快一点吗？','再给他一张小票')
-  }else{
-    await say(boy,'我们一人一边。那辆白的算我的！……刚才那辆也是白的，是不是绕了一圈又回来了？','挪个位置，陪他看雨')
-  }
+export async function firstNight(game) {
+  const {
+    shot, say, actor, enter, hold, phone, clock, prop, milk, straw, draw,
+    paintMemoryPhoto, showPrint, putAway, slip, sound, sfx, lights, memories, rain,
+    rainLevel, setAmbientMusic, knock
+  } = game
 
-  await cut('午夜　·　街灯熄了',()=>{
-    clock(birthday,'00:01','窗外的灯')
-    lights(false)
-    shot('dark')
-  })
-  await say(boy,'别关外面的招牌！妈妈每次值夜班都要从窗户往这边看一眼。','接通招牌的备用电源','light')
-  lights(true)
-  sound('light')
-  shot('window')
-  await say(boy,'看见贴着月亮的那扇窗了吗？她说，只要这边的灯亮着，就知道我还在。','回柜台看看他')
-  shot('counter')
-  actor('kid','counter')
-  clock(birthday,'01:23','第二根吸管')
-  await say('店员 · 小林','你一直抱着牛奶。饿不饿？','问他为什么只喝了一半')
-  actor('kid','counter','happy')
-  await say(boy,'过了十二点就是妈妈生日了。钱只够买一盒……可要是有两根吸管，我们就能一起喝了。','再拿一根吸管','straw')
-  await straw(1)
-  shot('milk')
-  const symbol=await say(boy,'蓝色这根给她。能在这边帮我画个记号吗？',['画个小太阳','画颗小星星'])
-  draw(symbol)
-  const mark=symbol?'小星星':'小太阳'
-  await say(boy,'她一看见'+mark+'就知道，这是她那一半。','把牛奶放到窗边','milk')
+  // Setup: rainy midnight, 7 days left before demolition, old hospital across street is dark
+  memories.setNightWindowOpen(false, 0)
+  rain.drops.visible = true
+  game.props.power(false)
+  rain.syncAudio = () => rainLevel(0.12)
+  rain.syncAudio()
+  setAmbientMusic('night')
 
-  await cut('凌晨三点半　·　来电',()=>{
-    clock(birthday,'03:30','市立医院来电')
-    table('alone')
-    actor('kid','seat','sleep')
-    milk('table')
-    shot('sleep')
-  })
-  phone('ring')
-  await say('值班记录','窗边的小脑袋一点一点，终于不动了。柜台上的电话忽然响起来。','轻轻拿起听筒')
-  shot('phone')
-  phone('held')
-  const answer=await say('电话里的女人','您好，请问有个穿黄色雨衣的小男孩在您那儿吗？我是他妈妈。今晚临时来了个孩子，我走不开。他……生气了吗？',['他睡着了，我会陪着他','他给你准备了生日礼物'])
-  await say('小宇妈妈 · 电话里',answer?'……他还记着啊。麻烦您把电话放低一点，我想听一听他的呼吸。':'谢谢您。能帮我把他的帽檐往上推一推吗？他一睡着就爱拿帽子捂着鼻子。','听筒那头传来一声呼唤')
-  sound('call')
-  await say('小宇妈妈 · 电话里','等一下，先别挂。能把听筒放在小宇耳边吗？我想跟他说一声……','把听筒凑近小宇')
-  shot('sleep')
-  sound('disconnect')
-  await say('凌晨三点半','一声雷响。听筒里只剩下断断续续的忙音。小宇翻了个身，没醒。','给小宇填一张来电寄存单')
-  phone('rest')
-  shot('phone')
-  slip('stored')
-  await say('值班簿 · 来电寄存','收银机吐出了一张细长的纸条。红灯闪了两下，熄了。','把存根夹进值班簿')
-  putAway()
-  await cut('凌晨四点零七分　·　生日',()=>{
-    clock(birthday,'04:07','迟到的生日')
-    actor('mother','aisle','sad')
-    shot('arrival')
-  })
-  await doors()
-  await say(mother,'小宇！对不起……让你等了这么久。','轻轻叫醒他')
-  actor('kid','seat','happy')
-  actor('mother','seat','sad')
-  shot('pair')
-  await say(boy,'没有啊。','等他说完')
-  await say(boy,'我也是刚刚才到。','把牛奶推到他们中间')
-  table('together')
-  actor('mother','seat','lean')
-  actor('kid','seat','lean')
-  sound('birthday')
-  await say(boy,'画着'+mark+'的那边是你的。妈妈，生日快乐。','看看柜台上的相机')
-  shot('camera')
-  prop('camera',true)
-  const choice=await say('小林','相机里还有最后一张相纸。妈妈点点头，轻轻把小宇往自己身边揽了揽。',['给他们拍一张','让他们安静待一会儿'],'camera')
-  prop('camera',false)
-  shot('pair')
-  const taken=choice===0
-  if(taken){
-    await picture()
-    showPrint('new')
-    await say(mother,'能给我吗？我想放在钱包里。','把相片交给她')
-  }else{
-    showPrint('receipt')
-    await say(mother,'能把这张小票给我吗？我想记住今天。','在小票上补画两根吸管，交给她')
-  }
-  putAway()
+  clock('10.15', '23:59', '距关店还有 7 天', '朝夕便利店 · 24H', '大雨')
+  shot('arrival', true)
 
-  await cut('门铃又响了　·　三十年后',()=>{
-    actor('mother',null)
-    actor('kid',null)
-    table('hide')
-    milk('hide')
-    clock(yearsLater,'20:16','一位画画的客人')
-    actor('visitor','counter')
-    shot('adult')
-  })
-  sound('door')
-  prop('moon',true)
-  await say(guest,'我叫阿澈，今年三十八。我给对面儿科画墙画。今晚拆旧窗，玻璃上这弯纸月亮，他们说可以给我。','问他为什么要留着')
-  await say(guest,'小时候住过这儿。我记得有个护士把它贴在床头，说这样下雨天也能看见月亮。','替他保管一会儿')
-  await say(guest,'我去搬最后一趟颜料。等会儿回来取。','送他出门')
-  prop('moon',false)
-  await cut('同一天　·　一份寄存',()=>{
-    clock(yearsLater,'21:02','从钱包里找回的东西')
-    actor('visitor',null)
-    actor('adult','counter','sad')
-    shot('adult')
-  })
-  sound('door')
-  await say('戴眼镜的客人','听人说，这儿能给过去的人寄东西。我想给我妈寄一盒牛奶。她上个月走了。','请他慢慢说')
-  await say('戴眼镜的客人','她在对面当护士。我一个人吃饭，一个人过生日。后来她老给我打电话，我也让她等。最后两年，我一次都没接。','听他说下去')
-  prop('wallet',true)
+  // === 黄金 3 秒开局：零废话，直接冲突进场！===
+  await enter('adult', 'counter', 'doubt', 820)
+  milk('counter')
+  prop('wallet', true)
+  shot('adult')
+  sfx('switch')
+  await say('浑身湿透的男人', '你们店长呢？！这破店是不是搞诈骗的？我妈上个月刚走，谁他妈半夜给我发消息，说这儿存着她的东西？！', [
+    '「先别急，把消息和东西给我看看。」',
+    '「我刚值夜班，你先说说你妈存了什么？」'
+  ])
+
+  // === 冲突直给：说人话，30 秒讲清二十八年心结！===
   shot('wallet')
-  await say('戴眼镜的客人',taken?'我在她钱包里发现一张照片。看窗外的医院，还有这张桌子，是你们店吧？':'她钱包里一直藏着一张小票。上面的店名跟这里一样。',taken?'拿起泛黄的照片':'展开那张小票','wallet')
-  showPrint(taken?'worn':'receipt')
-  await say('钱包里的旧物',taken?'黄雨衣、两根吸管，还有牛奶盒上的'+mark+'。这就是你按下快门的那一刻。':'两块钱的牛奶。小票上歪歪扭扭的两根吸管和'+mark+'，是你画的。','翻到背面')
-  showPrint('back')
-  await say('母亲的字迹','最后一个字上面，压着一道反复折过的白痕。','你就是小宇？')
-  putAway()
-  shot('adult')
-  await say(grown,'对，我就是那个穿黄雨衣的小孩。今年三十八了。您……您怎么知道我那天在这儿？',activity?'说起那辆转了两圈的白车':'说起他画在小票上的小钟')
-  await say(grown,activity?'白车……我故意数了两遍。你明知道，还让我赢。':'我想起来了。我画了好多个小钟，最后一个小得连针都画不下了。','告诉他那晚等了七个小时')
-  await say(grown,'我一直记得她有多晚才来。可我居然忘了，她来的时候，我有多高兴。','翻开那晚的来电簿')
-  return reunion(game,{taken,answer})
-}
+  await say(xiaoyu, '你自己看！这是我妈用了二十多年的旧钱包！里面夹着你们店的旧小票，背面盖着个章——「未接来电寄存 · 收话人：小宇」！人都走了，还寄存电话？骗鬼呢！', '拿起钱包里的旧照片和小票', 'wallet')
 
-async function reunion(game,{taken,answer}){
-  const {say,actor,shot,cut,slip,putAway,clock,prop,sound,hold,knock,phone,
-    milk,finish,softenRain}=game
-  const caller='妈妈 · 1998 年的市立医院'
-  const oldItem=taken?'照片':'小票'
-
-  shot('phone')
-  clock(yearsLater,'21:18','一通未领的电话')
-  phone('signal')
-  await say('老电话','那张'+oldItem+'刚放到电话旁，三十年前灭掉的红灯又亮了。','取出值班簿里的存根')
-  slip('waiting')
-  await say('小林','这是我替你收的。那晚你睡着了，妈妈打来找你，说到一半断了线。现在你带回了那天的'+oldItem+'，这通电话可以领了。','把存根递给小宇')
+  paintMemoryPhoto('小太阳')
+  showPrint('worn')
+  await say('泛黄的旧照片 · 1998.07.16', '照片里，八岁穿黄雨衣的小宇和穿白大褂、头发别着五瓣黄花的妈妈，正一人一根吸管喝同一盒纯牛奶。', '看看背面夹着的寄存单')
+  slip('stored', {
+    date: '1998 / 07 / 16　凌晨 03:30',
+    body: '来电　市立医院 · 儿科值班室<br>状态　雷雨断线 · 未接通<br>收话人　小宇（八岁）',
+    stamp: '未领来电'
+  })
+  await say('泛黄的寄存单', '1998 年 7 月 16 日凌晨三点半，市立医院儿科打来过一通电话，被雷雨震断了。', '收起单子，看小宇的反应')
   putAway()
-  actor('adult','counter','doubt')
+
+  actor('adult', 'counter', 'sad')
   shot('close')
-  await say(grown,'领……电话？你是说，有人录下了她当年的留言？','告诉他，能接回断线的那一刻')
-  await say(grown,'不可能。我上个月亲手给她销的号。你们……别拿这事跟我开玩笑。','把手从电话上移开')
-  await hold(850)
-  await say(grown,'等一下。要真能听到她……让我自己接。','把电话推到他面前')
+  await say(xiaoyu, '呵，这张照片我妈逢人就炫耀！可她从来没跟别人说过——1998年那天是她生日，她说“五分钟来接你”，结果我穿双灌满水的雨鞋，在这破店里从晚上九点干坐到凌晨四点！', '听他说下去')
+  const push = await say(xiaoyu, '小时候我等她，长大还是等她！前年过年她又替人顶班，后来她给我打了几十通电话，我全盯着屏幕挂断了！我凭什么要原谅她？！', [
+    '「可她把这张照片贴身放了二十八年。」',
+    '「既然恨她，你今晚冒着大雨冲过来干嘛？」'
+  ])
+  await say(xiaoyu, push === 0 ? '放了二十八年有什么用？！我当年一个八岁小孩冻得直哆嗦的时候，她在哪儿？！' : '我……我就想弄明白！这破纸条上写个“未接来电”到底什么意思！', '把小票轻轻压在柜台老座机旁')
+
+  // === 高能转折：拔了线的老电话轰然响起，旧医院亮灯！===
+  clock('10.16', '00:00', '午夜零点 · 异常来电', '1998.07.16 03:30', '市立医院儿科')
+  lights(false)
+  sfx('clink')
+  await hold(320)
+  lights(true)
+  memories.setNightWindowOpen(true, 1)
+  game.props.power(true)
+  rain.syncAudio = () => rainLevel(0.22)
+  rain.syncAudio()
+
+  shot('window')
+  await say('街对面', '一声闷雷！对面早已搬空断电的老市立医院三楼，那扇贴着纸月亮的儿科值班室，竟然在暴雨里亮起了暖黄的灯！', '柜台上的老座机突然响了！')
+
+  phone('ring')
   shot('phone')
-  await say('小宇的寄存单','1998 年 7 月 16 日，凌晨 3 点 30 分。市立医院，儿科值班室。','按下红色重拨键','redial')
-  sound('dial')
-  await hold(540)
+  await say('断线的老座机', '那台昨天就被拆掉外线的老电话，红灯狂闪，铃声刺耳地响了起来！', '接起听筒', 'phone')
+
   phone('held')
-  actor('adult','counter','listen')
+  actor('adult', 'counter', 'doubt')
+  shot('adult')
+  await say(xiaoyu, '行啊！还搞声光电演戏是吧？连对面废楼的灯都提前接好了？行，我倒要听听你花钱请的演员怎么装我妈！', '小宇一把抢过听筒贴在耳边')
+
+  // === 打脸名场面：自由敲听筒验证 ===
+  actor('adult', 'counter', 'listen')
   shot('close')
-  softenRain(true)
-  await hold(650)
-  await say(caller,answer?'……他还听得见吗？您刚才说，他给我准备了生日礼物？':'……他还听得见吗？我刚才说，能帮他把帽檐往上推一点吗？','小宇猛地移开听筒')
-  actor('adult','counter','shock')
-  await hold(860)
-  await say(grown,'……怎么会？这是她年轻时候的声音。','他低头看了一眼电话线')
-  const taps=await say(grown,'这一定是录好的。要是你真听得见我……我敲几下，你就告诉我几下，好吗？',['敲一下','连敲三下'])
-  await knock(taps===0?1:3)
-  await hold(480)
-  await say(caller,taps===0?'一下。……听得清清楚楚。':'三下。最后那一下轻一点。你听得见我吗？','听她接着说')
+  await say(mother, '喂？您好！麻烦看看窗边穿黄雨衣的小男孩还在吗？他叫小宇，八岁……我急诊走不开，他是不是已经生气回家了？', '小宇脸色骤变')
+
+  actor('adult', 'counter', 'shock')
+  await hold(420)
+  await say(xiaoyu, '怎么可能……这是我妈年轻时候的声音！不对，这肯定是 AI 合成的录音！你要真是我妈，少废话——我现在敲几下听筒，你给我数出来！', '替他敲听筒验证')
+
+  const count = await rhythmKnockPad(hold)
+
+  await say(mother, '敲了' + count + '下呀，节奏清清楚楚的！怎么这么大脾气，现在换妈妈问你咯。', '听听筒那头敲回来')
   await knock(2)
-  await say(caller,'我也敲了两下。小宇要是还醒着，他会怎么回我？','把听筒贴近他耳边')
-  actor('adult','counter','choke')
+
+  actor('adult', 'counter', 'choke')
   shot('tears')
-  await hold(780)
-  await say(grown,'我八岁的时候，她怕吵醒我，总是先敲两下。我只要回一下，她就知道……','替他轻轻敲一下')
+  await say(xiaoyu, '……两下？！全天下只有我们母子知道——她上夜班怕吵醒我，打电话总是先敲两下问我睡没睡，我回一下，她就知道我还醒着……', '轻轻回敲一下')
   await knock(1)
-  await say(caller,'嗯。我们小宇还没睡啊。','等他说话')
-  actor('adult','counter','cry')
-  await hold(1850)
-  await say(grown,'……妈？','给他一点时间')
-  await say(grown,'你后来打给我的那些电话，我都看见了。每次我都盯着屏幕，等它自己暗下去。','听他说完')
-  await say(grown,'我就是想让你也等我一次。……我都想好了，下一通一定接。','听筒里安静了几秒')
-  await hold(850)
-  await say(caller,'怎么哭了？……我听不太明白。没关系，你慢慢说。我先不挂。','他吸了吸鼻子')
-  actor('adult','counter','choke')
-  await say(grown,'那天……今天，你为什么这么晚还不回家？','听她回答')
-  await say(caller,'刚送来个八岁的孩子，爸妈还在路上。他醒来就抓着我的袖口。我一动，他就问，是不是又要走了。','窗外又响了一声雷')
-  await say(caller,'我也想赶快去接小宇。可这个孩子睁眼的时候，旁边得有个人呀。','等小宇说完最后一句话')
-  await say(grown,'妈……生日快乐。','听她的声音')
-  await say(caller,'谢谢你。……真奇怪，你说话的尾音，跟我家小宇一模一样。','等她先挂')
-  await hold(700)
+  await say(mother, '哎呀，我们小宇原来还醒着呀！妈妈说再等五分钟……其实妈妈也不知道几点能走开。', '小宇彻底压不住火气了')
+
+  // === 正面情绪大爆发 → 核弹级真相反转！===
+  await say(xiaoyu, '我没睡！我哪敢睡啊！你每次都说五分钟、五分钟！你知不知道我鞋里灌了多少水？！七个小时！那晚到底是谁比你亲儿子还重要？！', '听筒里瞬间一片死寂')
+
+  setAmbientMusic('off')
+  rain.syncAudio = () => rainLevel(0.05)
+  rain.syncAudio()
+  await hold(900)
+
+  await say('听筒那头 · 病房里孩子的哭喊', '“阿姨别走！！我爸妈在高速上出车祸了，我害怕……你别丢下我一个人！！”', '小宇浑身一震')
+  await say(mother, '六床的小阿澈别怕，阿姨不走！阿姨就跟儿子说两句话！', '听筒里传来她带着哭腔的声音')
+  await say(mother, '对不起小宇……今晚刚送来个跟你一样大的孩子，他爸妈在高速上出事还没赶来。他醒了就死死攥着我袖口，我一动他就哭。我也想冲过去给你过生日啊……可他睁眼的时候，旁边不能没人啊！', '把老照片翻到背面推到小宇眼前')
+
+  // === 第二重暴击：照片背面藏了 28 年的真话 ===
+  actor('adult', 'counter', 'cry')
+  showPrint('back')
+  await say('照片背面 · 妈妈藏了二十八年的字', '「小宇嘴硬说刚到，其实鞋里倒出半斤水。是我最对不起他，可他还是把唯一一盒牛奶留了一半给我。——这辈子收到过最好的生日礼物。」', '放下照片')
+  putAway()
+
+  shot('tears')
+  await hold(1300)
+  await say(xiaoyu, '妈……对不起！前年过年你打那几十通电话，我都看见了……我就是赌气想让你也等我一次！我以为……我以为还有下一通……', '听妈妈的回答')
+  await say(mother, '傻孩子，怎么突然哭得这么伤心呀？没关系，妈妈先不挂。等你哭完了，咱俩去桥头买两根热油条，妈背你回家。', '听筒开始滋滋作响，雷声要来了')
+
+  // === 最高级克制告别交互：亲手放下听筒 ===
+  await dragAcrossLine({
+    title: '线路快断了 · 慢慢放回听筒',
+    hint: '慢慢向右拖动听筒挂断。往回拉一点，还能再听一会儿她的声音。',
+    itemLabel: '☎ 1998 年的听筒',
+    lineLabel: '放回座机 · 结束通话',
+    confirmText: '轻轻挂断电话',
+    onMove: (k, msg) => {
+      rain.syncAudio = () => rainLevel((1 - k) * 0.2)
+      rain.syncAudio()
+      if (k > 0.86) msg.textContent = '小宇擦干眼泪：「妈，我鞋脱了。你先陪好六床那孩子，慢慢来，我等你。」'
+      else if (k > 0.45) msg.textContent = '声音渐渐变轻……往回拉一点，还能再听见她。'
+      else msg.textContent = '妈妈：「油条要一根还是两根呀？……小宇？」'
+    }
+  })
+
   sound('disconnect')
   phone('rest')
-  softenRain(false)
-  actor('adult','counter','recover')
-  shot('close')
-  await hold(1080)
-  await say(grown,'刚才有好几次，我怕一出声，她就听出来我已经这么大了。','把纸巾推过去')
-  shot('adult')
-  actor('adult','counter','sad')
-  await say(grown,'其实我还是有点生气。七个小时，对八岁的小孩来说，真的很长。','问他还记不记得那天的第一句话')
-  await say(grown,'“我也是刚刚才到。”……这句我记得。','把钱包还给他')
-  prop('wallet',false)
-  await say(grown,'那盒牛奶，能寄到那年七月十七号吗？她下一个夜班。麻烦在袋子上写句话。','拿出一盒新的牛奶')
-  milk('delivery')
-  await say(grown,'“妈，趁热吃饭。不用回电话。” 落款就写，小宇。','收下寄存')
-  milk('hide')
+  memories.setNightWindowOpen(false, 0)
+  game.props.power(false)
+  rain.syncAudio = () => rainLevel(0.08)
+  rain.syncAudio()
+  setAmbientMusic('night')
 
-  await cut('同一扇窗　·　另一边',()=>{
-    actor('adult','second','sad')
-    actor('visitor','first')
-    prop('moon',true)
-    clock(yearsLater,'21:37','纸月亮')
-    shot('two')
-  })
-  sound('door')
-  await say(guest,'我来拿月亮。谢谢你替我保管。','把纸月亮递还给他')
-  await say(grown,'这弯月亮……我小时候从街对面见过。我妈就在那间病房值夜班，她头发上总别着一朵小花。','画师停下脚步')
-  await say(guest,'一朵黄花，五个瓣？我记得。她低下头来，花就碰到我的额头。','听他说下去')
-  await say(guest,'九八年七月十六号，我八岁。那晚躺在病床上、攥着你妈妈袖口等爸妈的人，就是我。','小宇抬起头')
-  await say(grown,'那晚她……有没有往窗外看？','望向医院')
-  shot('window')
-  await say(guest,'有啊。她说，你看，街对面有一颗小太阳。','她还说了什么？')
-  await say(guest,'“他正在等我回家呢。”','回到柜台')
+  // Insert the two straws on the milk carton & restore cables
+  await straw(0)
+  await straw(1)
+  draw(0)
+  memories.cableTags.visible = true
+  memories.brassDish.visible = true
+  actor('adult', 'second', 'recover')
+  shot('counter')
+  await say(xiaoyu, '谢了兄弟……要不是你，我这辈子都解不开这个结。你柜台后面松掉的电话线我顺手接牢、贴好标签了——这台老电话千万别拆！', '正要送小宇出门，玻璃门猛地滑开！')
+
+  // === 短剧级爆燃下集钩子（Cliffhanger）！===
+  shot('arrival')
+  await enter('visitor', 'first', 'normal', 880)
   shot('two')
-  actor('adult','second','happy')
-  await say(grown,'原来那晚，妈妈在医院陪着你。我就在这扇窗边等她。','听见他又开口')
-  await say(grown,'要不要坐会儿？你跟我讲讲，那天晚上，她给你讲了什么故事？','给他们留两把椅子')
+  await say(ache, '老板拿瓶矿泉水，雨太大了——哎等等！', '他的目光死死钉在了柜台那张旧照片上！')
+  actor('visitor', 'first', 'shock')
+  shot('close')
+  await say(ache, '兄弟！照片里这个头发上别着五瓣黄花的护士阿姨……她是你妈？！', '小宇愣住了')
+  actor('adult', 'second', 'doubt')
+  shot('two')
+  await say(xiaoyu, '对，那是我妈。你谁啊？', '背画筒的男人一把抓住小宇的胳膊，红了眼眶')
+  actor('visitor', 'first', 'choke')
+  await say('阿澈 · 36 岁', '我叫阿澈！1998年儿科六床，那个死活攥着你妈袖口不放的小屁孩——就是我！我找了她整整二十八年！！', '空气瞬间凝固')
   sound('end')
-  finish(taken)
+
+  return {
+    item: '1998 旧照片',
+    shape: '小太阳',
+    ending: '你到底为什么不回家？',
+    note: '二十八年的误会，在一通断线电话里彻底解开。\n而当年六床那个攥着妈妈袖口的小男孩，此刻正站在小宇面前……'
+  }
 }

@@ -125,5 +125,5 @@ export function rainyStreet(scene,renderer){
     renderer.setRenderTarget(null)
     floor.visible=drops.visible=kerbs.visible=true
   }
-  return {capture, time,reflected}
+  return {capture, time,reflected,drops}
 }

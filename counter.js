@@ -24,8 +24,8 @@ export function counter(scene){
     for(let j=0;j<3;j++) box(pos,i===0?0xf1794c:j===2?0x53978d:cream,(i-4.5)*.05,.14,-.313+j*.05,.042,.038,.042)
   }
   const screen=face(pos,new T.MeshBasicMaterial(),0,.348,-.035,.535,.281,Math.PI)
-  const display=(date,paid)=>{
-    const isSale=date.startsWith('1998.07.15')||date.startsWith('1998.07.16')
+  const display=(date,paid,itemLabel='朝夕鲜奶                   × 1',statusText)=>{
+    const isSale=Boolean(statusText)||date.startsWith('1998')||date.startsWith('2059')
     screen.material.map?.dispose()
     screen.material.dispose()
     screen.material=print(512,270,(c,w,h)=>{
@@ -34,9 +34,9 @@ export function counter(scene){
       c.fillStyle='#18524d'
       c.fillRect(0,0,w,55)
       word(c,date,256,31,31,'#cdf7d6','Consolas')
-      word(c,isSale?'朝夕鲜奶                   × 1':'朝夕便利店',256,100,32,'#fdf1c8')
+      word(c,isSale?itemLabel:'朝夕便利店 · 24H',256,100,32,'#fdf1c8')
       word(c,'----------------------',256,145,35,'#568789','Consolas')
-      word(c,isSale?(paid?'已收款      ¥ 2.00':'合计      ¥ 2.00'):'夜 班 营 业 中',256,208,46,'#ffcf7c')
+      word(c,statusText||(isSale?(paid?'已收款      ¥ 2.00':'合计      ¥ 2.00'):'夜 班 营 业 中'),256,208,44,'#ffcf7c')
     })
   }
 

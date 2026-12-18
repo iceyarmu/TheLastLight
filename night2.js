@@ -1,387 +1,131 @@
-import {bell} from './sound.js'
-import {face,print} from './art.js'
+import { rubSunDrawing, wheelchairGuideEditor } from './interactions.js'
 
-const colors = [
-  ['杏黄','#ffd265'], ['薄荷','#71d8bd'], ['珊瑚','#ff8a73'], ['月白','#fff6d9']
-]
-
-// Keep both the colouring sheet and the rubbing in paper coordinates.
-function page(root, description) {
-  const canvas=document.createElement('canvas')
-  canvas.width=960
-  canvas.height=520
-  canvas.setAttribute('aria-label',description)
-  canvas.style.cssText='display:block;position:static;width:100%;height:auto;cursor:crosshair;border:5px solid #ffecc3;touch-action:none'
-  root.append(canvas)
-  return canvas
-}
-function row(root) {
-  const wrap=document.createElement('div')
-  wrap.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0 0'
-  root.append(wrap)
-  return wrap
-}
-function button(wrap,text,select) {
-  const btn=document.createElement('button')
-  btn.type='button'
-  btn.textContent=text
-  btn.style.cssText='font:inherit;font-size:clamp(13px,1.4vw,17px);padding:8px 12px;border:1px solid #ffe4b98c;border-radius:5px;background:#122338;color:#fff2d8'
-  btn.onclick=select
-  wrap.append(btn)
-  return btn
-}
-function position(canvas,e){
-  const r=canvas.getBoundingClientRect()
-  return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]
-}
-
-function street(ctx,inks,mark) {
-  const ink='#1e324d'
-  const [moon,ward,store]=inks.map(id=>colors[id]?.[1]||'#f8ebc9')
-  const sky=ctx.createLinearGradient(0,0,0,450)
-  sky.addColorStop(0,'#17274e')
-  sky.addColorStop(1,'#568cac')
-  ctx.fillStyle=sky
-  ctx.fillRect(0,0,960,520)
-  ctx.lineCap='round'
-  ctx.lineJoin='round'
-  function box(x,y,w,h,fill,border=0) {
-    ctx.fillStyle=fill
-    ctx.fillRect(x,y,w,h)
-    if(border){
-      ctx.lineWidth=border
-      ctx.strokeStyle=ink
-      ctx.strokeRect(x,y,w,h)
-    }
-  }
-  function line(x,y,a,b,width,color=ink) {
-    ctx.strokeStyle=color
-    ctx.lineWidth=width
-    ctx.beginPath()
-    ctx.moveTo(x,y)
-    ctx.lineTo(a,b)
-    ctx.stroke()
-  }
-  function text(s,x,y,px,color) {
-    ctx.fillStyle=color
-    ctx.textAlign='center'
-    ctx.font='bold '+px+'px KaiTi,serif'
-    ctx.fillText(s,x,y)
-  }
-  function glow(x,y,color) {
-    const g=ctx.createRadialGradient(x,y,0,x,y,119)
-    g.addColorStop(0,color+'88')
-    g.addColorStop(1,color+'00')
-    box(x-120,y-120,240,240,g)
-  }
-  for(let i=0;i<80;i++){
-    const x=i*127%960,y=(i*33+i*i*17)%263
-    line(x,y,x+2,y+2,3,'#ffedc3af')
-    if(i%7===0)text('✦',x,y,27,'#fff2ca')
-  }
-  for(let i=0;i<13;i++){
-    const top=240+Math.sin(i*5)*50
-    box(i*81,top,82,410-top,'#2a476b')
-    for(let j=0;j<7;j++)box(i*81+15+35*(j%2),top+22+19*j,15,11,'#d5ad7d66')
-  }
-  if(inks[0]!=null)glow(443,107,moon)
-  ctx.fillStyle=moon
-  ctx.beginPath()
-  ctx.arc(448,108,73,-.41,1.45*Math.PI)
-  ctx.bezierCurveTo(390,115,476,165,515,78)
-  ctx.fill()
-  text('★',478,82,33,moon)
-  box(0,410,960,110,'#526b87')
-  for(let i=0;i<12;i++)line(i*90,448,i*90+48,448,6,'#f4e6c097')
-  for(let i=0;i<95;i++){
-    const x=(i*89)%960
-    const glow=x<410?store:ward
-    const y=417+(i*27)%100
-    if(x<420||x>614)line(x,y,x+(i%7)*8,y,4,glow+'56')
-  }
-  // The opposite window, with the nurse's flower.
-  box(603,85,315,326,'#78a1a3',7)
-  box(584,70,349,31,'#b0d8cb',7)
-  text('市 立 医 院',762,153,35,ink)
-  if(inks[1]!=null)glow(766,222,ward)
-  box(649,177,222,109,ward,7)
-  box(728,249,64,33,'#50787c')
-  text('●',758,253,57,ink)
-  text('✿',784,230,23,'#f29843')
-  line(701,178,701,284,7)
-  line(819,178,819,284,7)
-  box(642,313,93,98,'#32516b',6)
-  box(764,313,93,98,'#32516b',6)
-  // The red stool by the glass is a clue for the later nights.
-  box(55,260,372,152,'#bd7754',7)
-  box(36,213,407,69,'#ffe7a1',7)
-  text('朝 夕 便 利 店',231,257,32,ink)
-  line(45,273,434,273,7,'#008573')
-  if(inks[2]!=null)glow(278,345,store)
-  box(81,295,98,117,'#4c7585',6)
-  box(199,295,201,99,store,6)
-  line(377,296,377,393,5)
-  line(243,354,243,390,5)
-  line(268,354,268,390,5)
-  line(234,354,277,354,13,'#b74031')
-  text(mark==='星星'?'★':'☀',336,364,51,'#ae472d')
-  ctx.setLineDash([7,13])
-  ctx.strokeStyle='#f7e5b4'
-  ctx.beginPath()
-  ctx.moveTo(394,331)
-  ctx.bezierCurveTo(562,358,475,188,649,216)
-  ctx.stroke()
-  ctx.setLineDash([])
-  text('阿澈   八岁',831,495,30,'#ffeabb')
-  for(const [i,[x,y]] of [[433,107],[760,227],[297,340]].entries()){
-    if(inks[i]!=null)continue
-    ctx.fillStyle='#133757'
-    ctx.beginPath()
-    ctx.arc(x,y,27,0,2*Math.PI)
-    ctx.fill()
-    text('+',x,y+15,45,'#ffeabb')
-  }
-}
-
-function colourSheet(game,mark){
-  return game.puzzle('窗边的画','选一支彩铅，点画里的三个加号上色。还可以在天空里画上星星。',(root,done)=>{
-    const canvas=page(root,'小阿澈的手绘街景')
-    const ctx=canvas.getContext('2d')
-    const palette=row(root)
-    const tools=row(root)
-    const inks=[null,null,null]
-    const marks=[]
-    let active=0
-    const swatches=colors.map(([name,color],i)=>{
-      const pencil=button(palette,name,()=>{
-        active=i
-        refresh()
-      })
-      pencil.style.color= '#14263c'
-      pencil.style.background=color
-      return pencil
-    })
-    const regions=['纸月亮','病房','便利店'].map((label,i)=>button(tools,label,()=>paint(i)))
-    const finish=button(tools,'收好画',()=>done({color:colors[inks[2]][0],stars:marks.length,canvas}))
-    finish.style.background='#ab633e'
-    function refresh(){
-      street(ctx,inks,mark)
-      for(const [x,y,id] of marks){
-        ctx.fillStyle=colors[id][1]
-        ctx.font='36px Georgia'
-        ctx.fillText('✦',x,y+12)
-      }
-      swatches.forEach((p,i)=>{
-        p.style.outline=i===active?'2px solid #fff8eb':'none'
-        p.style.outlineOffset='2px'
-        p.setAttribute('aria-pressed',String(i===active))
-      })
-      regions.forEach((b,i)=>{
-        b.style.color=colors[inks[i]]?.[1]||'#fff2d8'
-        b.style.borderBottomWidth=inks[i]==null?'1px':'4px'
-      })
-      finish.disabled=inks.includes(null)
-      finish.style.opacity=finish.disabled?'0.4':'1'
-    }
-    function paint(i){
-      const fresh=inks[i]==null
-      inks[i]=active
-      if(fresh)active=(active+1)%colors.length
-      bell([392+i*104],.11,.065)
-      refresh()
-    }
-    canvas.onclick=e=>{
-      const [x,y]=position(canvas,e)
-      if(x>335&&x<539&&y<185)paint(0)
-      else if(x>590&&y>80&&y<410)paint(1)
-      else if(x<460&&y>190)paint(2)
-      else if(y<212){
-        if(marks.length>=45)marks.shift()
-        marks.push([x,y,active])
-        refresh()
-      }
-    }
-    refresh()
-  })
-}
-
-function readMoon(game){
-  return game.puzzle('纸月亮的背面','拖动铅笔在纸上涂抹，或逐行拓印。',(root,done)=>{
-    const canvas=page(root,'月亮上的三行铅笔拓印')
-    const ctx=canvas.getContext('2d')
-    const words=['阿澈小画家，','六床的孩子问，那把椅子能坐吗？','我说能。那是你给他留的。']
-    const tools=row(root)
-    const progress=document.createElement('span')
-    tools.append(progress)
-    const tiles=words.map(()=>new Set())
-    const complete=i=>tiles[i].size>=9
-    const rub=button(tools,'拓印一行',()=>{
-      const i=tiles.findIndex((_,row)=>!complete(row))
-      if(i>=0){
-        for(let x=0;x<12;x++)tiles[i].add(x)
-        draw()
-        bell([480+i*70],.09,.07)
-      }
-    })
-    const flip=button(tools,'翻回正面',()=>done(true))
-    function draw(){
-      ctx.fillStyle='#f8e6b9'
-      ctx.fillRect(0,0,960,520)
-      ctx.fillStyle='#c17955'
-      ctx.font='28px KaiTi, serif'
-      ctx.fillText('市立医院   /   儿科值班记录纸',62,58)
-      for(const [i,phrase] of words.entries()){
-        const y=100+i*114
-        ctx.fillStyle='#c8a579'
-        ctx.fillRect(61,y+78,836,2)
-        ctx.save()
-        ctx.beginPath()
-        if(complete(i))ctx.rect(59,y,841,80)
-        else for(const x of tiles[i])ctx.rect(59+x*70,y,71,80)
-        ctx.clip()
-        ctx.strokeStyle='#5b526123'
-        ctx.lineWidth=3
-        for(let x=25;x<914;x+=5){
-          ctx.beginPath()
-          ctx.moveTo(x,y+8*Math.sin(x))
-          ctx.lineTo(x+47,y+82+7*Math.cos(x))
-          ctx.stroke()
-        }
-        ctx.fillStyle='#304962'
-        ctx.font='bold 47px KaiTi, serif'
-        ctx.fillText(phrase,70,y+60)
-        ctx.restore()
-      }
-      const count=tiles.filter((_,i)=>complete(i)).length
-      progress.textContent='已读出 '+count+' / 3 行'
-      flip.hidden=count!==3
-      rub.hidden=count===3
-      if(count===3)ctx.fillText('小宇妈妈  ·  1998 年 7 月 18 日',430,471)
-    }
-    function reveal(e){
-      const [x,y]=position(canvas,e)
-      const index=Math.floor((y-80)/114)
-      if(!tiles[index])return
-      const mid=Math.floor((x-59)/70)
-      for(let i=mid-1;i<=mid+1;i++)if(i>=0&&i<12)tiles[index].add(i)
-      draw()
-    }
-    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId); reveal(e)}
-    canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))reveal(e)}
-    draw()
-  })
-}
+const painter = '阿澈 · 36 岁'
+const xiaoyu = '小宇 · 36 岁'
+const passenger = '坐轮椅的老奶奶'
+const zhou = '拎便当的老头'
 
 export async function night2(game) {
-  const {actor,shot,prop,clock,cut,say,sound,hold}=game
-  const child='阿澈 · 8 岁'
-  const artist='阿澈 · 38 岁'
-  const oldDate='1998.07.17'
-  const newDate='2028.07.17'
-  const mark=game.memory?.[1]?.mark||'太阳'
-  const firstNight=game.memory?.[1]?.item
-  clock(oldDate,'19:14','一支铅笔')
-  actor('youngArtist','counter')
-  shot('counter')
-  sound('door')
-  await say('手背贴着胶布的孩子','哥哥，你们的彩铅能拆开卖吗？我只够买一支。','问他要什么颜色')
-  shot('kid')
-  await say(child,'灯亮起来的颜色。要能隔着很远的雨，也看得见。','递给他一张试色纸')
-  await say(child,'我叫阿澈。昨天晚上我还在对面医院呢。爸妈没赶上车，我抓着一个阿姨的袖口，一夜都没敢松手。','她头发上有朵小花吗？')
-  actor('youngArtist','counter','happy')
-  await say(child,'对！她剪了个月亮贴在玻璃上。等到下班了还陪着我。','望向对面')
-  shot('window')
-  await say(child,'她老往窗外看，说有一颗小太阳在这家店里等她。我以为是个灯泡。','告诉他，小太阳叫小宇')
-  actor('youngArtist','counter','sad')
-  shot('kid')
-  await say(child,'……是跟我一样大的小孩吗？','告诉他，那晚小宇一直坐在窗边')
-  await say(child,'我以为她的袖子只有我一个人拉着。','陪他坐一会儿')
-  await hold(540)
-  const explain=await say('阿澈把硬币攥在手心里','我想画一张画送给阿姨。可是小宇，他会不会讨厌我？',['讲讲两根吸管','说说那盏招牌灯'])
-  if(explain===0){
-    await say('店员 · 小林','他只买得起一盒牛奶，就要了两根吸管。你猜，他要是知道你也在等，会要几根？','看他掰着指头算')
-    actor('youngArtist','counter','happy')
-    await say(child,'三根！可是三个人要挤得脸都贴在一起才行。','摊开他带来的画纸')
-  }else{
-    await say('店员 · 小林','那晚一停电，他就来找我。求我别关招牌灯，好让妈妈抬起头，就知道他还在。','把那盏灯指给他看')
-    actor('youngArtist','counter','happy')
-    await say(child,'原来那是他留的啊。阿姨让我盯着那盏灯看，数到第八下，我就不怕了。','摊开他带来的画纸')
-  }
-  clock(oldDate,'19:28','窗边的椅子')
-  shot('counter')
-  await say('柜台前','常来量尺寸的王工把尺子借给了阿澈。他是这家店的设计师，爱把铅笔夹在耳朵上。','请王工帮忙画一下窗户')
-  await say('王工','小画家，窗沿给你画好了。我再给你添一把红椅子。店里已经摆好了，画里也该有。','拿出整盒彩铅给他试色')
-  await say(child,'哥哥，借我点颜色吧。我画天，你画灯。','一起上色')
-  const art=await colourSheet(game,mark)
-  const painting=print(1000,560,c=>{
-    c.fillStyle='#fbe4bd'
-    c.fillRect(0,0,1000,560)
-    c.drawImage(art.canvas,20,20)
-  })
-  const paper=face(game.scene,painting,1.54,.937,1.26,.437,.245)
-  paper.rotation.x=-Math.PI/2
-  paper.rotation.z=Math.PI+.035
-  try{
-    shot('wallet')
-    await say(child,'原来这就是灯亮起来的颜色。'+art.color+'。'+(art.stars?'我数过了，你还给我画了'+art.stars+'颗星星。':''),'看那扇窗')
-    await say('小林',firstNight?'昨夜，我给小宇妈妈留了张'+firstNight+'。画上的小'+mark+'，和牛奶盒上的一模一样。':'窗户上画着一颗小'+mark+'。窗边的椅子还是空的。','问他，椅子要留给谁')
-    shot('kid')
-    const seatIndex=await say(child,'我本来想把自己画上去。可是我今天出院了。那……',['留给小宇','留给下一位小朋友'])
-    const seat=seatIndex?'下一位小朋友':'小宇'
-    await say(child,seatIndex?'那我就不写名字了。下一个人可能也要等很久。':'他坐累了，可以让别人也坐一下。对吧？','把那支彩铅削尖，送给他')
-    await say(child,'我能叫自己画家吗？我们美术老师说，画家都有一整盒颜色。','当然。你已经有第一幅画了')
-    await cut('那天晚上　·　交班前',()=>{
-      actor('youngArtist',null)
-      actor('mother','counter')
-      shot('adult')
-      clock(oldDate,'21:13','第一幅画')
-    })
-    sound('door')
-    await say('小宇妈妈','这张画，是昨晚那个攥着我袖口的孩子送来的？','指给她看那把椅子')
-    await say('小宇妈妈','他说躺在床上，窗子太高，只看得见天。要我把画贴低一点，他就也能看见小宇等我的地方了。','请她把画带回病房')
-    await say('小宇妈妈','好，贴在六床的床头。我得留张纸，给小画家写句回信。','帮她把画卷好')
+  const {
+    actor, enter, leave, cut, shot, clock, say, sound, sfx, hold,
+    picture, showPrint, putAway, memories, rain, rainLevel, setAmbientMusic
+  } = game
 
-    await cut('三十年后　·　拆窗的第二天',()=>{
-      actor('mother',null)
-      actor('visitor','counter','sad')
-      prop('moon',true)
-      paper.visible=false
-      clock(newDate,'20:22','没有颜色的画家')
-      shot('adult')
-    })
-    sound('door')
-    await say(artist,'昨天坐在这里听小宇说他妈妈的事。我想起我八岁那年，也在这里见过你。','问他，医院的墙画完了吗？')
-    shot('close')
-    await say(artist,'还没。我本来交了张满墙都是鲸鱼的图。可等我把六床挪开，旧墙上掉下来一张发黄的纸。','接过那幅旧画')
-    prop('moon',false)
-    paper.visible=true
-    shot('wallet')
-    await say(artist,art.color+'的灯。一把红椅子。'+(art.stars?'还有你画的星星，一颗都没少。':'王工的铅笔印还在。'),'问他为什么一直回来给儿科画画')
-    await say(artist,'小时候我总想，她会不会把画揉了扔掉？我拿不准。后来每回医院征集壁画，我都投一张。','听他说下去')
-    shot('adult')
-    paper.visible=false
-    prop('moon',true)
-    await say(artist,'就想着哪天能碰到她，问一句。昨天小宇说，她上个月走了。','把月亮翻过来')
-    shot('wallet')
-    await say(artist,'等一下。月亮背后有笔尖压出来的印子。她是把回信垫在这上面写的？','借他一支铅笔，轻轻拓印')
-    await readMoon(game)
-    actor('visitor','counter','sad')
-    shot('close')
-    await hold(750)
-    await say(artist,'……她真的叫我小画家。','等他再看一遍')
-    await say(artist,seatIndex?'下一位小朋友。真的有人坐了那把椅子。':'当年说好给小宇留的。原来，他那么早就把椅子让给别人了。','问他要把鲸鱼画在哪儿')
-    actor('visitor','counter','happy')
-    await say(artist,'天花板！鲸鱼就画在天花板上。躺着也能看。窗边这面墙，我知道该画什么了。','把旧画交给他')
-    await say(artist,'画这家店，沿着窗户多画几把椅子。一张床对着一把。','那把红的呢？')
-    await say(artist,'还放六床那儿。这次我想当个没有颜色的画家。椅子都只勾个边，颜色留给孩子们自己挑。','收起彩铅')
-    await say(artist,'这弯月亮就寄存在这里吧。下次有小孩来买彩铅，买不起一盒的那种，麻烦你跟他说一声。','说什么？')
-    await say(artist,'小画家，你想要什么颜色？','替阿澈收好纸月亮')
-    sound('end')
-    return {item:'纸月亮',color:art.color,seat,note:art.color+'的灯下，留给'+seat+'的红椅子一直在六床窗边。'}
-  }finally{
-    paper.removeFromParent()
-    painting.map.dispose()
-    painting.dispose()
-    prop('moon',false)
+  // Seamless continuation right from the cliffhanger at the end of Night 1!
+  memories.setNightWindowOpen(false, 0)
+  memories.cableTags.visible = true
+  memories.brassDish.visible = true
+  rain.drops.visible = true
+  game.props.power(false)
+  rain.syncAudio = () => rainLevel(0.09)
+  rain.syncAudio()
+  setAmbientMusic('night')
+
+  clock('10.16', '00:28', '距关店还有 6 天', '朝夕便利店 · 24H', '冤家路窄')
+  actor('visitor', 'first', 'choke')
+  actor('adult', 'second', 'doubt')
+  shot('two', true)
+
+  // === 3 秒无缝开吵！直接接上第一夜阿澈认出小宇 ===
+  await say(xiaoyu, '等等——合着当年我八岁那晚，穿着灌满水的雨鞋在这儿干坐七个小时，就是因为你小子拉着我妈袖口死活不撒手？！', '阿澈脸一下涨红了')
+  await say(painter, '我那时候也才八岁啊！我爸妈在高速上出车祸送进来抢救，病房黑漆漆的，我一松手就怕他们回不来了……', [
+    '劝一句：「行了，你俩当年都是八岁小孩」',
+    '看热闹：「小宇，人家可找了阿姨二十八年呢」'
+  ])
+
+  await say(xiaoyu, '行行行，算你当时吓坏了。可你大半夜淋着大雨、背这么大个画筒跑来老街干嘛？', '阿澈泄了气，把画筒往柜台上一放')
+  actor('visitor', 'first', 'sad')
+  shot('close')
+  await say(painter, '别提了！街道办找我给老街拆迁班车站画告别墙画。刚才甲方打电话把我骂了一顿，说我画的都是些老房子、大太阳，太土、没高级感，让我明天换稿，不然就滚蛋！', '他从画筒里抽出一张皱巴巴的旧画纸')
+  await say(painter, '我连当年出院画给阿姨的原稿都带在身边找灵感，结果人家说土得掉渣……算了，扔了吧！', '一把拦住他，接过那张旧画')
+
+  // === 触感反转 1：正面爆笑「长着两只脚的黄太阳」，背面拓印出妈妈 28 年前的回信！===
+  memories.sunDoodle.visible = true
+  shot('wallet')
+  await rubSunDrawing()
+
+  shot('two')
+  actor('adult', 'second', 'happy')
+  await say(xiaoyu, '噗哈哈哈哈！等会儿！你画这颗长着两条腿、站起来又蹲下去的黄太阳……画的是我？！', '阿澈理直气壮地指着窗外')
+  actor('visitor', 'first', 'happy')
+  await say(painter, '废话！那晚阿姨指着街对面说，有颗小太阳在等她回家！我贴着病房玻璃死盯半宿，只看见一团黄雨衣一会儿冒头、一会儿消失，全靠盯着你才熬过那一夜！', '小宇笑得直拍柜台')
+  await say(xiaoyu, '那是因为玻璃起雾了！我踮着脚拿袖口擦雾，擦累了就蹲下去歇会儿！……不过背面这行字，真是我妈的笔迹。', '气氛彻底从火药味变成老友重逢')
+
+  await say(painter, '她真的叫我「阿澈小画家」……还让我多画点亮堂的画。妈的，什么狗屁甲方高级感！明早我就在你店门口，给老街坊画一块最亮堂的班车指路墙画！', '约定明天傍晚来验收')
+
+  // === 次日晚：现实打脸高潮（轮椅视角顿悟！）===
+  await cut('第二天晚上 · 墙画完工', () => {
+    rain.drops.visible = false
+    rain.syncAudio = () => rainLevel(0.02)
+    rain.syncAudio()
+    clock('10.16', '20:30', '距关店还有 6 天', '老街班车站', '墙画完工')
+    actor('visitor', 'first', 'happy')
+    actor('adult', 'rightCounter', 'happy')
+    shot('highSign', true)
+  })
+
+  await say(painter, '大功告成！巨幅灯塔配海浪，这回甲方总挑不出毛病了吧？小林，拿你柜台那台老拍立得帮我拍张完工照交差！', '刚举起相机，自动门滑开了')
+
+  shot('arrival')
+  await enter('reader', 'door', 'sad', 1200)
+  shot('highSign')
+  await say(passenger, '小伙子，麻烦问一嘴……明早去新街区的搬家班车，到底从哪边开始排队呀？我推着轮椅在门口绕了两圈，愣是没找见牌子。', '阿澈愣住了')
+  actor('visitor', 'first', 'doubt')
+  await say(painter, '奶奶，就在您正前方墙上呀！那么大一幅蓝色海浪指着门口呢——', '试着蹲下来，用老奶奶的高度看一眼')
+
+  // === 触感反转 2：真实把 3D 镜头压低到 0.88 米，一眼看见痛点！===
+  const chosenStyle = await wheelchairGuideEditor({
+    onHeightToggle: low => {
+      shot(low ? 'wheelchair' : 'highSign')
+    },
+    onSelectStyle: style => {
+      memories.guideWave.visible = style === 'wave'
+      memories.guideTape.visible = style === 'tape'
+    }
+  })
+
+  memories.guideWave.visible = chosenStyle === 'wave'
+  memories.guideTape.visible = chosenStyle === 'tape'
+
+  shot('wheelchair')
+  if (chosenStyle === 'wave') {
+    await say(painter, '靠……站着看气派得要命，坐到轮椅高度一看，全被门口大家堆的搬家纸箱挡死了！把海浪一路画低到地面，浪尖直接指着车门——这才是真正给坐车的人画的画！', '老奶奶笑着拍手')
+  } else {
+    await say(xiaoyu, '少听甲方瞎指挥！拿我工具包里的亮黄色绝缘胶带，沿着地板直接铺一条发光路线！低头一眼就看见，谁也挡不住！', '老奶奶笑着拍手')
+  }
+
+  actor('reader', 'door', 'happy')
+  await say(passenger, '哎哟这回清清楚楚啦！明早不用怕找不到队尾了，谢谢你们几个好孩子！', '送老奶奶出门')
+  await leave('reader', 1000)
+
+  // === 爽感收尾：低角度拍立得完工照直接交差！===
+  shot('wheelchair')
+  await say(painter, '小林，就蹲这个高度按快门！管他什么甲方，我今天就交这张满地都是纸箱、球鞋和低处路标的完工照！', '举起相机取景拍照')
+  await picture([0.65, 0.78, 2.35], [-0.45, 0.42, 3.35], '低角度拖动取景，拍下这条人人都能看见的路')
+  showPrint('new')
+  await say('完工照发给了街道办', '五分钟后街道办主任直接回电：“这才是老街坊要的设计！那个挑刺的审美顾问我已经换了，尾款今晚打给你！”', '把照片收好，俩人击掌大笑')
+  putAway()
+
+  shot('two')
+  actor('visitor', 'first', 'happy')
+  actor('adult', 'rightCounter', 'happy')
+  await say(xiaoyu, '哈哈哈可以啊大画家！对了，那幅「长脚小太阳」贴小林柜台边吧，我拿手机拍张锁屏——', '阿澈一把抢过手机')
+  await say(painter, '喂！你干嘛把我右下角的署名给裁了？！给我缩回来！', '正笑闹着，玻璃门突然被人用力推开！')
+
+  // === 短剧级下集钩子：无缝引出第三夜周伯拍桌质疑！===
+  await leave('visitor', 750)
+  await leave('adult', 750)
+  shot('arrival')
+  await enter('elder', 'counter', 'doubt', 950)
+  shot('adult')
+  sfx('switch')
+  await say(zhou, '老板！你门口刚贴的「手作便当 · 第二份半价」——我拎手里怎么觉得第二盒轻飘飘的？！你小子是不是把肉偷偷减了一半？！', '周伯把两盒便当重重拍在收银台上')
+  sound('end')
+
+  return {
+    item: chosenStyle === 'wave' ? '蓝海浪地标' : '黄胶带地标',
+    style: chosenStyle,
+    ending: '当年霸占我妈的，就是你？',
+    note: '二十八年前隔街相望的两个孩子终于笑骂和解。\n蹲到 0.88 米的高度，才画出了真正亮堂的路标；而柜台前，一场关于「第二份半价」的风波刚拉开序幕……'
   }
 }
